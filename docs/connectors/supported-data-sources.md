@@ -177,7 +177,7 @@ import TabItem from '@theme/TabItem';
     <td>✅</td>
     <td>✅</td>
     <td>✅</td>
-    <td>9i, 10g, 11g, 12c, 18c, 19c+</td>
+    <td>9i, 10g, 11g, 12c, 18c, 19c, 21c</td>
   </tr>
   <tr>
     <td>PostgreSQL</td>
