@@ -17,6 +17,7 @@ Supports both XLS and XLSX formats and forms that include merged cells and formu
 - To avoid excessive memory usage on machines, it is recommended that Excel files do not exceed 512 MB.
 - By default, TapData checks for changes (such as adding or modifying) to the XML file every minute. TapData synchronizes all files to accurately update the condition field when changes are detected. However, synchronous deletion of files or data is not supported.
 - Data types that can be used in Excel files include BOOLEAN, DATE, DOUBLE, STRING, and TEXT.
+- Refreshing an Excel source node schema preserves selected model configurations.
 
 ## Preparations
 
