@@ -12,9 +12,9 @@ TapData supports reading CSV files stored on local, FTP, SFTP, SMB, or S3FS to m
 - A connection only refers to a model (table). If there are multiple models, you need to create connection for each one separately.
 - If the headers of multiple files are inconsistent, TapData uses the union as a model.
 - CSV data sources are only available for data transformation tasks.
-- By default, TapData checks for changes (such as adding or modifying) to the XML file every minute. TapData synchronizes all files to accurately update the condition field when changes are detected. However, synchronous deletion of files or data is not supported.
+- By default, TapData checks for changes (such as adding or modifying) to the CSV file every minute. TapData synchronizes all files to accurately update the condition field when changes are detected. However, synchronous deletion of files or data is not supported.
 - Data types that can be used in CSV files include BOOLEAN, DATETIME, INTEGER, NUMBER, STRING, and TEXT.
-- When using a multi-character custom column separator, specify **File Header** explicitly in the source node's **General** settings (see [Configure Source Node Delimiter and Header](#configure-source-node-delimiter-and-header)). Refreshing a CSV source node schema preserves selected models.
+- When using a multi-character custom column separator, specify **File Header** explicitly in the source node's **General** settings (see [Configure Source Node Delimiter and Header](#configure-source-node-delimiter-and-header)). If the CSV source file is readable, fields remain visible after you click the refresh icon next to the schema heading and when you reopen the task.
 
 
 ## Preparations

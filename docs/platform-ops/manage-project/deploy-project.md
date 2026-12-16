@@ -71,7 +71,7 @@ Export the project configuration from the development environment and submit it 
 3. In the resource list, review the tasks and APIs to be exported. If the list is correct, click **Confirm Export**.
 
    :::tip Credential masking and rerun behavior
-   - **Credential masking**: Desensitized exports (including **Git Export**) strip database passwords, connection strings, uploaded connection private keys (public certificates are kept), and sensitive key passwords (such as Oracle redo reader PKCS#12 passwords). When importing a desensitized file into an existing connection in the target environment, TapData preserves existing private keys and passwords on the target side unless new values are explicitly provided. Full-retention **File Export** archives may contain sensitive settings; store them securely.
+   - **Credential masking**: Desensitized exports (including **Git Export**) strip database passwords, connection strings, uploaded connection private keys (public certificates are kept), and sensitive key passwords (such as Oracle redo reader PKCS#12 passwords). During automated Git deployment, TapData injects target credentials from GitHub Secrets and Variables; during manual import of a desensitized file into an existing connection in the target environment, TapData preserves existing private keys and passwords on the target side unless new values are explicitly provided. Full-retention **File Export** archives may contain sensitive settings; store them securely.
    - **Rerun**: Enable **Rerun** only when the target environment needs the task to run a full synchronization again, for example after adding source tables or changing primary keys. For routine changes, keep the default setting so tasks continue from the last checkpoint.
    :::
 

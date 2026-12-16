@@ -164,7 +164,7 @@ The following settings primarily apply when a target table does not exist and Ta
 | **Enable Auto Compaction** | Enabled by default. TapData periodically runs compaction to merge small files. |
 | **Compaction Interval (minutes)** | The default is **30** minutes, and the supported range is 1-1440 minutes. This setting applies only when **Enable Auto Compaction** is enabled. |
 | **Enable Primary Key Update Detection** | Disabled by default. When enabled, TapData converts a primary-key update into a delete of the old record followed by an insert of the new record. The source must provide before-update data, or the task fails. Enabling this setting adds processing overhead to updates. |
-| **Validate completeness for Deduplicate tables** | **Enabled by default** (per-table configurable). Checks whether `UPDATE_AFTER` records written to Deduplicate primary-key tables contain all columns. Disable this setting per table only when sparse `UPDATE_AFTER` records should follow Paimon's normal write path; omitted columns may be written as `NULL` or schema defaults and overwrite existing values. `full-changelog` and other validation rules remain active. |
+| **Validate completeness for Deduplicate tables** | **Enabled by default** (per-table configurable). Checks whether `UPDATE_AFTER` records written to Deduplicate primary-key tables contain all columns. Disable this setting per table only when sparse `UPDATE_AFTER` records should follow Paimon's normal write path; omitted columns may be written as `NULL` or schema defaults and overwrite existing values. `full-changelog`, routing key, and other validation rules remain active. |
 
 ### Task shutdown and resource cleanup
 

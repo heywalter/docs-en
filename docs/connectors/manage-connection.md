@@ -28,7 +28,7 @@ Click **Create** in the top-right corner of **Connections** to open the **Choose
 
 ![Choose Data Source Type in TapData Enterprise](../images/create_connection_enterprise.png)
 
-- **TapData Enterprise (on-premises)**: Opens the **Recommend** category by default (with left-hand categories **Select All**, **Recommend**, **Database**, **SaaS**, **File**, and **My Data Source**) and lists connectors registered in your environment without online install controls or version labels.
+- **TapData Enterprise (on-premises)**: Opens the **Recommend** category by default (with left-hand categories **Select All**, **Recommend**, **Database**, **SaaS**, **File**, and **My Data Source**) and lists connectors registered in your environment.
 - **TapData Community / TapData Cloud**: Displays the online connector catalog where you can browse, install, and update connectors directly (paid-connector limits still apply in Community Edition), showing card-level download/registration progress and failure details. Before registering a downloaded connector, TapData automatically verifies the `.sha256` checksum published by the configured repository.
 
 ## Batch Agent Settings and Task Conflict Handling
