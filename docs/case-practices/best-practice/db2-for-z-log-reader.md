@@ -33,7 +33,7 @@ Before deploying, coordinate with your **z/OS administrator**, **Db2 administrat
 
 | Area | Role | Requirements |
 | --- | --- | --- |
-| z/OS account, tools, and storage | z/OS Administrator | 1. Provision a dedicated non-privileged account `ZOS_USER` (must not be UID 0) with read/write access to dedicated USS install and runtime directories, plus JES submit, query, and cancel permissions.<br/>2. Verify ZOAU tools are available: `opercmd`, `procwhence`, `dcat`, `dls`, and `apfadm` (plus `dtouch` and `drm` if auto-creating the Reader Load PDSE).<br/>3. Reserve sufficient zFS space and user quota for the dedicated install and runtime directories. Do not point the install directory to the user's home root. |
+| z/OS account, tools, and storage | z/OS Administrator | 1. Provision a dedicated non-privileged account `ZOS_USER` (must not be UID 0) with read, write, and execute permissions on dedicated USS install and runtime directories, plus JES submit, query, and cancel permissions.<br/>2. Verify ZOAU tools are available: `opercmd`, `procwhence`, `dcat`, `dls`, and `apfadm` (plus `dtouch` and `drm` if auto-creating the Reader Load PDSE).<br/>3. Reserve sufficient zFS space and user quota for the dedicated install and runtime directories. Do not point the install directory to the user's home root. |
 | Reader load library and APF | z/OS Administrator | Prepare a dedicated Load PDSE for `TAP306RD` (distinct from Db2's `SDSNLOAD`) and authorize it in the dynamic APF list. Deployment checks and attempts to add the entry automatically; if the deploy user lacks APF authority, have your z/OS administrator authorize it. |
 | Db2 subsystem and IFI privileges | Db2 Administrator | 1. Confirm the active `SSID`, `DDF Location`, IFI Plan, and startup libraries `SDSNEXIT`/`SDSNLOAD` (auto-discovered in single-subsystem environments).<br/>2. The JDBC account and the Reader Worker identity (`ZOS_USER`) are separate authorization IDs. Grant `MONITOR2` (for example, `GRANT MONITOR2 TO <READER_AUTHID>;`), IFI Plan `EXECUTE`, and access to Db2 startup libraries to the Db2 auth ID mapped to `ZOS_USER`.<br/>3. If no existing Plan is specified, the installer can auto-create the default managed Plan (`TAP306P`, configured via `DB2_MANAGED_IFI_PLAN`) when JES submit, Db2 BIND, and catalog write privileges are available. In restricted sites, have a DBA pre-bind an approved Plan and specify `DB2_IFI_PLAN`. |
 | Bidirectional network and ports | Network / TapData Administrator | 1. The z/OS host can reach `TM_ENDPOINTS` (`http://`) for registration and heartbeats.<br/>2. TapData connector nodes can reach `ADVERTISE_IP:ADVERTISE_PORT` (`ADVERTISE_IP` must be an IP bound on a local z/OS network interface). |
@@ -42,6 +42,12 @@ Before deploying, coordinate with your **z/OS administrator**, **Db2 administrat
 
 1. [Contact TapData](../../appendix/support.md) to obtain the z/OS Db2LogReader release package, **upload it to a controlled USS directory on the z/OS host running the target Db2 subsystem, and extract it** (for example, `/u/db2rdr/ifi306-package`—do not upload to the TapData server, and do not extract directly into the user's home root or final install directory).
 
+   :::note Deployment Directory Requirements
+
+   Specify a dedicated USS installation directory (for example, `/u/db2rdr/db2logreader-ifi0306`) and set `INSTALL_DIR` explicitly in `install.env`—**if left blank, the installer defaults to the current working directory**. Use an absolute path (ASCII letters, digits, `_`, and `-` recommended) separate from the package directory, ensure read/write/execute permissions with sufficient space and quota, and never use the user's home root or share the directory with other applications to avoid accidental deletion on uninstall.
+
+   :::
+
 2. In the extracted package root (the directory containing `package/`), copy and edit `install.env` using plain `KEY=VALUE` lines (no quotes around values, no inline comments; never put passwords, private keys, TM tokens, or shell commands in the file, and restrict read access to `ZOS_USER`):
 
    ```ini
@@ -49,7 +55,7 @@ Before deploying, coordinate with your **z/OS administrator**, **Db2 administrat
    ZOS_USER=DB2RDR
    ADVERTISE_IP=<ZOS_LOCAL_BIND_IP>
    ADVERTISE_PORT=9443
-   TM_ENDPOINTS=http://<TAPDATA_MANAGER_HOST>:8080/api
+   TM_ENDPOINTS=http://<TAPDATA_MANAGER_HOST>:8080
    INSTALL_DIR=/u/db2rdr/db2logreader-ifi0306
 
    # Leave blank to auto-discover; set explicitly if multiple candidates exist or discovery is restricted
@@ -67,9 +73,9 @@ Before deploying, coordinate with your **z/OS administrator**, **Db2 administrat
    | `ZOS_USER` | Required | Dedicated non-privileged z/OS service account. |
    | `ADVERTISE_IP` | Required | Local z/OS interface IP that Manager binds to and advertises to TapData. Must be reachable from TapData nodes (do not use `localhost` or an external NAT IP not bound locally). |
    | `ADVERTISE_PORT` | Required (example `9443`) | Manager HTTP listening port. Verify the port is free and allowed by the firewall. |
-   | `TM_ENDPOINTS` | Required for auto-registration or first-time manual credential generation | TapData Manager `http://` URLs. Group nodes of the same TM cluster in braces, such as `{http://tm1:8080/api,http://tm2:8080/api}`; separate distinct logical TMs with commas. **Even for manual linking, configure this and start Manager once before running `access-key`** (see [Link the Reader in TapData](#link-the-reader-in-tapdata)). Leaving it blank without pre-seeded credentials runs Reader offline without generating credentials. |
+   | `TM_ENDPOINTS` | Required for auto-registration or first-time manual credential generation | TapData Manager `http://` host and port (for example, `http://<TAPDATA_MANAGER_HOST>:8080`—do not append `/api` or other URL paths). Group nodes of the same TM cluster in braces, such as `{http://tm1:8080,http://tm2:8080}`; separate distinct logical TMs with commas. **Even for manual linking, configure this and start Manager once before running `access-key`** (see [Link the Reader in TapData](#link-the-reader-in-tapdata)). Leaving it blank without pre-seeded credentials runs Reader offline without generating credentials. |
    | `AGENT_NAME` / `AGENT_ID` | Optional (auto-generated) | Auto-generates an instance name and UUID when left blank. Preserve existing values during migration or reinstallation, and never run two Managers with the same identity simultaneously. |
-   | `INSTALL_DIR` | Recommended | Dedicated installation directory. Do not use the user's home root or store unrelated files here. |
+   | `INSTALL_DIR` | Strongly recommended (defaults to current working directory if blank) | Dedicated installation directory meeting the **Deployment Directory Requirements** above. When left blank, the installer installs directly into the current working directory. |
    | `ZOS_LOG_PATH` | Optional (defaults to install dir) | Absolute USS path for logs, state, and runtime data. Include this path in disk monitoring. |
    | `DB2_SSID` | Optional (auto-discovered) | Target active Db2 subsystem ID (set explicitly when multiple subsystems coexist). |
    | `DB2_IFI_PLAN` | Optional | Pre-authorized IFI Plan name. When blank, the installer probes existing plans and creates the default managed Plan (`TAP306P`) if needed. |
