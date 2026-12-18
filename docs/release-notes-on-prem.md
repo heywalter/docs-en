@@ -16,6 +16,10 @@ import TabItem from '@theme/TabItem';
 
 ## 4.25.0
 
+:::note Upgrade Notice
+If you use **Dameng** as a source, verify that the incremental sync account has `SELECT` privileges on both `V$SESSIONS` and `V$TRX` before upgrading to 4.25.0. Connection tests do not check these views, and missing `V$SESSIONS` access can prevent incremental sync from starting at a specified timestamp. See [Dameng](connectors/on-prem-databases/dameng.md) for the grant statements.
+:::
+
 ### New Features
 
 - Added **Custom Query Validation** to [Data Validation](operational-data-hub/fdm-layer/validate-data-quality.md#configure-custom-query-validation), letting you define comparison scope with read-only SQL or MongoDB aggregation pipelines, configure numeric tolerances, and inspect matched samples.
